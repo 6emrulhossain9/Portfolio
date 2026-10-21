@@ -1,0 +1,211 @@
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import type {
+  PortfolioCMSData,
+  OwnerProfile,
+  ProjectDossier,
+  NotePost,
+  SkillItem,
+  ZooniverseProject,
+  ContactSubmission,
+  FeedbackItem,
+  FolioTrainingConfig,
+  FolioKnowledgeItem
+} from '../types';
+import {
+  loadCMSData,
+  saveCMSData,
+  cloneDefaultCMSData,
+  mergeWithDefaults,
+  updateOwnerProfile,
+  upsertProject,
+  deleteProject,
+  upsertNote,
+  deleteNote,
+  upsertSkill,
+  deleteSkill,
+  upsertZooniverseProject,
+  deleteZooniverseProject,
+  addContactSubmission,
+  toggleSubmissionRead,
+  deleteSubmission,
+  addFeedbackItem,
+  toggleFeedbackFeatured,
+  deleteFeedbackItem,
+  updateFolioTrainingConfig,
+  upsertFolioKnowledgeItem,
+  deleteFolioKnowledgeItem
+} from '../lib/cms';
+
+interface PortfolioContextValue {
+  cmsData: PortfolioCMSData;
+  isAdminUnlocked: boolean;
+  setIsAdminUnlocked: (unlocked: boolean) => void;
+  updateOwner: (updates: Partial<OwnerProfile>) => void;
+  saveProject: (project: ProjectDossier) => void;
+  removeProject: (projectId: string) => void;
+  saveNote: (note: NotePost) => void;
+  removeNote: (noteId: string) => void;
+  saveSkill: (skill: SkillItem) => void;
+  removeSkill: (skillId: string) => void;
+  saveZooniverse: (project: ZooniverseProject) => void;
+  removeZooniverse: (id: string) => void;
+  submitContactMessage: (msg: Omit<ContactSubmission, 'id' | 'createdAt' | 'read'>) => void;
+  markMessageRead: (id: string) => void;
+  removeMessage: (id: string) => void;
+  submitFeedback: (fb: Omit<FeedbackItem, 'id' | 'createdAt' | 'featured'>) => void;
+  toggleFeedbackVisibility: (id: string) => void;
+  removeFeedback: (id: string) => void;
+  updateFolioTraining: (updates: Partial<FolioTrainingConfig>) => void;
+  saveFolioKnowledge: (item: FolioKnowledgeItem) => void;
+  removeFolioKnowledge: (id: string) => void;
+  updatePasscode: (newPasscode: string) => void;
+  resetToDefaults: () => void;
+  importJSON: (jsonString: string) => boolean;
+}
+
+const PortfolioContext = createContext<PortfolioContextValue | null>(null);
+
+export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [cmsData, setCmsData] = useState<PortfolioCMSData>(() => loadCMSData());
+  const [isAdminUnlocked, setIsAdminUnlocked] = useState<boolean>(false);
+
+  useEffect(() => {
+    saveCMSData(cmsData);
+  }, [cmsData]);
+
+  const updateOwner = (updates: Partial<OwnerProfile>) => {
+    setCmsData(prev => updateOwnerProfile(prev, updates));
+  };
+
+  const saveProject = (project: ProjectDossier) => {
+    setCmsData(prev => upsertProject(prev, project));
+  };
+
+  const removeProject = (projectId: string) => {
+    setCmsData(prev => deleteProject(prev, projectId));
+  };
+
+  const saveNote = (note: NotePost) => {
+    setCmsData(prev => upsertNote(prev, note));
+  };
+
+  const removeNote = (noteId: string) => {
+    setCmsData(prev => deleteNote(prev, noteId));
+  };
+
+  const saveSkill = (skill: SkillItem) => {
+    setCmsData(prev => upsertSkill(prev, skill));
+  };
+
+  const removeSkill = (skillId: string) => {
+    setCmsData(prev => deleteSkill(prev, skillId));
+  };
+
+  const saveZooniverse = (project: ZooniverseProject) => {
+    setCmsData(prev => upsertZooniverseProject(prev, project));
+  };
+
+  const removeZooniverse = (id: string) => {
+    setCmsData(prev => deleteZooniverseProject(prev, id));
+  };
+
+  const submitContactMessage = (msg: Omit<ContactSubmission, 'id' | 'createdAt' | 'read'>) => {
+    setCmsData(prev => addContactSubmission(prev, msg));
+  };
+
+  const markMessageRead = (id: string) => {
+    setCmsData(prev => toggleSubmissionRead(prev, id));
+  };
+
+  const removeMessage = (id: string) => {
+    setCmsData(prev => deleteSubmission(prev, id));
+  };
+
+  const submitFeedback = (fb: Omit<FeedbackItem, 'id' | 'createdAt' | 'featured'>) => {
+    setCmsData(prev => addFeedbackItem(prev, fb));
+  };
+
+  const toggleFeedbackVisibility = (id: string) => {
+    setCmsData(prev => toggleFeedbackFeatured(prev, id));
+  };
+
+  const removeFeedback = (id: string) => {
+    setCmsData(prev => deleteFeedbackItem(prev, id));
+  };
+
+  const updateFolioTraining = (updates: Partial<FolioTrainingConfig>) => {
+    setCmsData(prev => updateFolioTrainingConfig(prev, updates));
+  };
+
+  const saveFolioKnowledge = (item: FolioKnowledgeItem) => {
+    setCmsData(prev => upsertFolioKnowledgeItem(prev, item));
+  };
+
+  const removeFolioKnowledge = (id: string) => {
+    setCmsData(prev => deleteFolioKnowledgeItem(prev, id));
+  };
+
+  const updatePasscode = (newPasscode: string) => {
+    if (!newPasscode.trim()) return;
+    setCmsData(prev => ({ ...prev, adminPasscode: newPasscode.trim() }));
+  };
+
+  const resetToDefaults = () => {
+    const fresh = cloneDefaultCMSData();
+    setCmsData(fresh);
+    saveCMSData(fresh);
+  };
+
+  const importJSON = (jsonString: string): boolean => {
+    try {
+      const parsed = JSON.parse(jsonString);
+      const merged = mergeWithDefaults(parsed);
+      setCmsData(merged);
+      saveCMSData(merged);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  return (
+    <PortfolioContext.Provider
+      value={{
+        cmsData,
+        isAdminUnlocked,
+        setIsAdminUnlocked,
+        updateOwner,
+        saveProject,
+        removeProject,
+        saveNote,
+        removeNote,
+        saveSkill,
+        removeSkill,
+        saveZooniverse,
+        removeZooniverse,
+        submitContactMessage,
+        markMessageRead,
+        removeMessage,
+        submitFeedback,
+        toggleFeedbackVisibility,
+        removeFeedback,
+        updateFolioTraining,
+        saveFolioKnowledge,
+        removeFolioKnowledge,
+        updatePasscode,
+        resetToDefaults,
+        importJSON
+      }}
+    >
+      {children}
+    </PortfolioContext.Provider>
+  );
+};
+
+export function usePortfolio(): PortfolioContextValue {
+  const ctx = useContext(PortfolioContext);
+  if (!ctx) {
+    throw new Error('usePortfolio must be used within a PortfolioProvider');
+  }
+  return ctx;
+}

@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@layer base {
+  :root,
+  .theme-dark {
+    --bg-page: #070B12;
+    --bg-surface: rgba(15, 23, 42, 0.72);
+    --bg-surface-solid: #0F172A;
+    --bg-surface-elevated: rgba(30, 41, 59, 0.78);
+    --bg-code: #06090F;
+    --border-color: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(148, 163, 184, 0.30);
+
+    --text-main: #F8FAFC;
+    --text-muted: #94A3B8;
+    --text-dim: #64748B;
+
+    --accent: #10B981;
+    --accent-fg: #042F1E;
+    --signal: #10B981;
+    --cyan: #38BDF8;
+    --threat: #F43F5E;
+    --amber: #F59E0B;
+    --violet: #818CF8;
+
+    --glass-bg: rgba(15, 23, 42, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.10);
+    --glass-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.55);
+  }
+
+  .theme-paper {
+    --bg-page: #F8FAFC;
+    --bg-surface: rgba(255, 255, 255, 0.78);
+    --bg-surface-solid: #FFFFFF;
+    --bg-surface-elevated: rgba(241, 245, 249, 0.88);
+    --bg-code: #0F172A;
+    --border-color: rgba(15, 23, 42, 0.10);
+    --border-strong: rgba(15, 23, 42, 0.20);
+
+    --text-main: #0F172A;
+    --text-muted: #475569;
+    --text-dim: #64748B;
+
+    --accent: #059669;
+    --accent-fg: #FFFFFF;
+    --signal: #059669;
+    --cyan: #0284C7;
+    --threat: #E11D48;
+    --amber: #D97706;
+    --violet: #4F46E5;
+
+    --glass-bg: rgba(255, 255, 255, 0.72);
+    --glass-border: rgba(15, 23, 42, 0.10);
+    --glass-shadow: 0 12px 36px -10px rgba(15, 23, 42, 0.08);
+  }
+
+  .theme-hc {
+    --bg-page: #000000;
+    --bg-surface: #0A0A0A;
+    --bg-surface-solid: #0A0A0A;
+    --bg-surface-elevated: #171717;
+    --bg-code: #000000;
+    --border-color: #FFFFFF;
+    --border-strong: #FFFFFF;
+
+    --text-main: #FFFFFF;
+    --text-muted: #E5E5E5;
+    --text-dim: #CCCCCC;
+
+    --accent: #00FF66;
+    --accent-fg: #000000;
+    --signal: #00FF66;
+    --cyan: #00FFFF;
+    --threat: #FF3355;
+    --amber: #FFCC00;
+    --violet: #C4B5FD;
+
+    --glass-bg: #0A0A0A;
+    --glass-border: #FFFFFF;
+    --glass-shadow: none;
+  }
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  overflow-x: hidden;
+  line-height: 1.6;
+  transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.font-display {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.font-sans {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Glassmorphism surfaces */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-card {
+  background: var(--bg-surface);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--border-color);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.glass-card:hover {
+  border-color: var(--accent);
+}
+
+/* Fluid Icon Interaction */
+.icon-btn-fluid {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, background-color 0.2s ease;
+}
+.icon-btn-fluid:hover {
+  transform: translateY(-1px) scale(1.06);
+}
+.icon-btn-fluid:active {
+  transform: scale(0.92);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Focus visibility */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--cyan) !important;
+  outline-offset: 2px !important;
+}
+
+/* Clean Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-page);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
