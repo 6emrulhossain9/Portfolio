@@ -5,9 +5,11 @@ import type {
   ProjectDossier,
   Achievement,
   OwnerProfile,
+  ResumeConfig,
   SkillItem,
   ZooniverseProject,
-  PortfolioCMSData
+  PortfolioCMSData,
+  CustomThemeConfig
 } from '../types/index.ts';
 
 const DEFAULT_AVATAR_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -34,14 +36,14 @@ export const OWNER_INFO: OwnerProfile = {
   name: 'Md. Emrul Hossain',
   handle: '6emrulhossain9',
   avatarUrl: DEFAULT_AVATAR_SVG,
-  headline: 'Cybersecurity Practitioner · CSE Student · TryHackMe Top 6%',
+  headline: 'Cybersecurity Practitioner · Cloud Security & DevSecOps',
   positioning: 'Cloud Security, DevSecOps & Offensive Security.',
   heroHeadline: 'Md. Emrul Hossain',
   heroSubheadline:
     'Cybersecurity practitioner & Computer Science student in Dhaka. Exploring cloud security, automated DevSecOps, and offensive labs.',
   bioParagraphs: [
     'I am a Computer Science & Engineering student at Northern University Bangladesh (2023–2027) in Dhaka, focused on cloud security and network architecture.',
-    'Ranked in the Top 6% globally on TryHackMe (@6emrulhossain9), I build least-privilege AWS baselines with Terraform and share practical SQLi and networking walkthroughs on YouTube and Medium.'
+    'I build least-privilege AWS baselines with Terraform, design automated DevSecOps pipelines, and share practical SQLi and networking walkthroughs on YouTube and Medium.'
   ],
   location: 'Dhaka, Bangladesh',
   timezone: 'Asia/Dhaka (UTC+06:00)',
@@ -121,6 +123,29 @@ export const OWNER_INFO: OwnerProfile = {
       title: 'Learn in public and share ethically',
       desc: 'Documenting sanitized lab walkthroughs, network topologies, and defensive checklists strengthens both personal mastery and the student community.'
     }
+  ]
+};
+
+export const DEFAULT_RESUME_CONFIG: ResumeConfig = {
+  title: 'Curriculum Vitae — Md. Emrul Hossain',
+  targetRole: 'Cloud Security · DevSecOps · Security Engineering',
+  availability: 'Open to Internships, Junior Security Roles & Research Collaborations',
+  summary:
+    'Computer Science & Engineering undergraduate at Northern University Bangladesh (2023–2027) specializing in AWS Cloud Security, Terraform Infrastructure-as-Code, automated CI/CD security gates, and web application vulnerability assessment.',
+  customPdfDataUrl: '',
+  customPdfFileName: 'Md_Emrul_Hossain_Resume.pdf',
+  lastUpdated: 'May 2025',
+  showEducation: true,
+  showExperience: true,
+  showProjects: true,
+  showSkills: true,
+  showCertifications: true,
+  showResearch: true,
+  highlights: [
+    'Codified 24 CIS AWS Foundations Level-1 controls in modular Terraform with zero high/critical Checkov findings.',
+    'Engineered sub-90-second GitHub Actions DevSecOps gates integrating Gitleaks, Semgrep SAST, and Trivy container scanning.',
+    'Authored public walkthroughs on SQL Injection remediation and multi-router Cisco Packet Tracer network segmentation.',
+    'Active Citizen Science contributor across 7+ international research projects on Zooniverse.'
   ]
 };
 
@@ -262,7 +287,7 @@ export const KILL_CHAIN_ZONES: KillChainZone[] = [
     title: '03. Break — Ethical Penetration Testing',
     shortTitle: '03. Break',
     summary: 'Validating application defenses against SQL Injection, Broken Object Level Authorization (BOLA), XSS, and SSRF in isolated lab targets.',
-    practiceNotes: 'Practiced across TryHackMe rooms (Top 6% global rank), OWASP Juice Shop, and DVWA with documented remediation walkthroughs.',
+    practiceNotes: 'Practiced across isolated TryHackMe rooms, OWASP Juice Shop, and DVWA with documented remediation walkthroughs.',
     relatedSlug: 'web-app-vapt-lab',
     color: '#F43F5E'
   },
@@ -857,8 +882,82 @@ export const INITIAL_ACHIEVEMENTS: Achievement[] = [
   }
 ];
 
+export const DEFAULT_CUSTOM_THEME: CustomThemeConfig = {
+  name: 'Spatial Titanium',
+  basePreset: 'liquid',
+  bgPage: '#090D16',
+  bgSurface: '#111827',
+  bgElevated: '#1E293B',
+  textMain: '#F8FAFC',
+  textMuted: '#94A3B8',
+  accent: '#10B981',
+  accentSecondary: '#38BDF8',
+  borderAlpha: 0.16,
+  glassBlurPx: 28,
+  glassSaturation: 190,
+  surfaceOpacity: 0.72,
+  cardRadiusPx: 20,
+  ambientGlow: 65
+};
+
+export const STUDIO_THEME_PRESETS: CustomThemeConfig[] = [
+  DEFAULT_CUSTOM_THEME,
+  {
+    name: 'Linear Graphite',
+    basePreset: 'dark',
+    bgPage: '#08090A',
+    bgSurface: '#121316',
+    bgElevated: '#1C1E22',
+    textMain: '#F4F5F8',
+    textMuted: '#8A8F98',
+    accent: '#5E6AD2',
+    accentSecondary: '#38BDF8',
+    borderAlpha: 0.14,
+    glassBlurPx: 20,
+    glassSaturation: 150,
+    surfaceOpacity: 0.84,
+    cardRadiusPx: 16,
+    ambientGlow: 45
+  },
+  {
+    name: 'Cupertino Frost',
+    basePreset: 'liquid',
+    bgPage: '#071022',
+    bgSurface: '#10203B',
+    bgElevated: '#1B3156',
+    textMain: '#FFFFFF',
+    textMuted: '#CBD5E1',
+    accent: '#38BDF8',
+    accentSecondary: '#34D399',
+    borderAlpha: 0.24,
+    glassBlurPx: 36,
+    glassSaturation: 215,
+    surfaceOpacity: 0.56,
+    cardRadiusPx: 24,
+    ambientGlow: 80
+  },
+  {
+    name: 'Editorial Alabaster',
+    basePreset: 'paper',
+    bgPage: '#F7F6F2',
+    bgSurface: '#FFFFFF',
+    bgElevated: '#EFECE6',
+    textMain: '#141413',
+    textMuted: '#575653',
+    accent: '#047857',
+    accentSecondary: '#0369A1',
+    borderAlpha: 0.12,
+    glassBlurPx: 18,
+    glassSaturation: 140,
+    surfaceOpacity: 0.88,
+    cardRadiusPx: 18,
+    ambientGlow: 35
+  }
+];
+
 export const DEFAULT_CMS_DATA: PortfolioCMSData = {
   owner: OWNER_INFO,
+  resume: DEFAULT_RESUME_CONFIG,
   projects: PROJECT_DOSSIERS,
   notes: STARTER_NOTES,
   skills: INITIAL_SKILLS,
@@ -898,18 +997,18 @@ export const DEFAULT_CMS_DATA: PortfolioCMSData = {
   ],
   folioTraining: {
     customInstructions:
-      'You are folio, the personal AI guide for Md. Emrul Hossain (@6emrulhossain9). Keep answers short (2–3 sentences), warm, and factual. Direct visitors to the Projects, About, Labs, or Contact pages when they want deeper details.',
+      'You are folio, the personal AI guide for Md. Emrul Hossain (@6emrulhossain9). Keep answers concise (2–4 sentences), insightful, and grounded strictly in Emrul’s portfolio data. Mention relevant projects, skills, or pages when helpful.',
     greetingBubbles: [
-      "Hi, I'm folio — ask me anything about Emrul.",
-      'Emrul ranks in the Top 6% globally on TryHackMe.',
-      'Studying B.Sc. in CSE at Northern University Bangladesh.',
-      'Ask me about Emrul’s AWS & DevSecOps labs!'
+      "Ask folio anything about Emrul's work.",
+      'View or download Emrul’s CV in the Resume tab.',
+      'B.Sc. in CSE at Northern University Bangladesh.',
+      'Explore AWS Terraform & DevSecOps case studies.'
     ],
     starterPrompts: [
       'Who is Emrul?',
-      'What are his top projects?',
-      'Tell me about his TryHackMe rank',
-      'How can I contact or hire him?'
+      'What are his top security projects?',
+      'Tell me about his AWS & Terraform experience',
+      'How can I view his CV or contact him?'
     ],
     knowledgeItems: [
       {
@@ -932,12 +1031,16 @@ export const DEFAULT_CMS_DATA: PortfolioCMSData = {
       },
       {
         id: 'fk-4',
-        topic: 'Zooniverse Citizen Science',
+        topic: 'Resume & CV',
         content:
-          'Emrul actively contributes to 7+ citizen science research projects on Zooniverse (@6emrulhossain9), including Planet Hunters TESS, Bursts from Space, and HumBug.'
+          'You can view Md. Emrul Hossain’s complete Curriculum Vitae directly in the Resume tab and download a standalone copy or print it as a PDF anytime.'
       }
     ]
   },
-  adminPasscode: '6emrulhossain9'
+  adminPasscodeHash: 'sha256:c519c4cdca7611c1e17b57aa6b2aa4f69761f46822cb40427d6bc55074a4db71',
+  defaultTheme: 'liquid',
+  customTheme: DEFAULT_CUSTOM_THEME
 };
+
+
 

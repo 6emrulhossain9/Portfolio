@@ -120,7 +120,7 @@ export const LabsView: React.FC = () => {
       {/* Page Header */}
       <div className="border-b border-[var(--border-color)] pb-6">
         <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent)] block mb-2">
-          INTERACTIVE SECURITY LABS &amp; CITIZEN SCIENCE // @{owner.handle}
+          Interactive Labs &amp; Citizen Science
         </span>
         <h1 className="font-display font-bold text-3xl sm:text-4xl text-[var(--text-main)]">
           Security Sandbox &amp; Zooniverse Research
@@ -132,18 +132,18 @@ export const LabsView: React.FC = () => {
       </div>
 
       {/* Section 1: Interactive IAM Policy Analyzer */}
-      <section className="p-6 sm:p-8 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)]">
+      <section className="p-6 sm:p-8 glass-card">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-5 border-b border-[var(--border-color)] gap-2">
           <div>
-            <span className="font-mono text-xs text-[var(--cyan)] uppercase font-semibold block">
-              CLIENT-SIDE INTERACTIVE SANDBOX
+            <span className="font-mono text-xs text-[var(--cyan)] uppercase font-medium block">
+              Client-Side Policy Sandbox
             </span>
             <h2 className="font-display font-bold text-xl sm:text-2xl text-[var(--text-main)]">
               AWS IAM Least-Privilege Policy Linter
             </h2>
           </div>
           <span className="font-mono text-xs text-[var(--accent)] bg-[var(--bg-surface-elevated)] px-3 py-1 rounded-lg border border-[var(--border-color)] self-start sm:self-auto">
-            100% In-Browser Evaluation
+            In-Browser Evaluation
           </span>
         </div>
 
@@ -154,7 +154,7 @@ export const LabsView: React.FC = () => {
               setPolicyInput(defaultSampleInsecure);
               setAnalysisResult(null);
             }}
-            className="px-3 py-1.5 rounded-lg bg-[var(--bg-page)] text-[var(--threat)] border border-[var(--border-color)] hover:border-[var(--threat)] transition-colors"
+            className="px-3.5 py-2 rounded-xl bg-[var(--bg-page)] text-[var(--threat)] border border-[var(--border-color)] hover:border-[var(--threat)] transition-colors"
           >
             Load Insecure Wildcard Policy
           </button>
@@ -164,7 +164,7 @@ export const LabsView: React.FC = () => {
               setPolicyInput(defaultSampleSecure);
               setAnalysisResult(null);
             }}
-            className="px-3 py-1.5 rounded-lg bg-[var(--bg-page)] text-[var(--accent)] border border-[var(--border-color)] hover:border-[var(--accent)] transition-colors"
+            className="px-3.5 py-2 rounded-xl bg-[var(--bg-page)] text-[var(--accent)] border border-[var(--border-color)] hover:border-[var(--accent)] transition-colors"
           >
             Load Hardened Scoped Policy
           </button>
@@ -181,17 +181,17 @@ export const LabsView: React.FC = () => {
             />
             <button
               onClick={runPolicyAudit}
-              className="mt-3 w-full py-3 rounded-lg font-mono font-semibold text-xs uppercase tracking-wider bg-[var(--accent)] text-[var(--accent-fg)] hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+              className="mt-3 w-full py-3 rounded-xl font-mono font-semibold text-xs uppercase tracking-wider bg-[var(--accent)] text-[var(--accent-fg)] hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
             >
               <Play className="w-3.5 h-3.5" />
               <span>Run Policy Security Audit</span>
             </button>
           </div>
 
-          <div className="p-5 rounded-xl bg-[var(--bg-page)] border border-[var(--border-color)] flex flex-col justify-between font-mono text-xs">
+          <div className="p-5 rounded-xl bg-[var(--bg-page)]/70 border border-[var(--border-color)] flex flex-col justify-between font-mono text-xs">
             <div>
               <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--border-color)]">
-                <span className="text-[var(--text-muted)] uppercase">AUDIT REPORT</span>
+                <span className="text-[var(--text-muted)] uppercase">Audit Report</span>
                 {analysisResult && (
                   <span
                     className={`px-2.5 py-0.5 rounded font-semibold uppercase ${
@@ -242,7 +242,7 @@ export const LabsView: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <span className="font-mono text-xs uppercase tracking-widest text-[var(--cyan)] block mb-2">
-              CITIZEN SCIENCE // ZOONIVERSE (@6EMRULHOSSAIN9)
+              Zooniverse Citizen Science
             </span>
             <h2 className="font-display font-bold text-2xl sm:text-3xl text-[var(--text-main)]">
               Active Scientific Research Contributions ({zooniverseProjects.length})
@@ -263,7 +263,7 @@ export const LabsView: React.FC = () => {
           {zooniverseProjects.map(zv => (
             <div
               key={zv.id}
-              className="p-6 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--cyan)] transition-colors flex flex-col justify-between"
+              className="p-6 glass-card flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 font-mono text-xs text-[var(--cyan)] mb-2">

@@ -2,7 +2,8 @@ import React from 'react';
 import {
   Moon,
   Sun,
-  Contrast,
+  Droplets,
+  Palette,
   Terminal as TerminalIcon,
   Search,
   Lock
@@ -32,49 +33,49 @@ export const HUD: React.FC<HUDProps> = ({
 
   const cycleTheme = () => {
     soundManager.playTick();
-    const order: ThemeMode[] = ['dark', 'paper', 'hc'];
-    const next = order[(order.indexOf(theme) + 1) % order.length];
+    const order: ThemeMode[] = ['liquid', 'dark', 'paper', 'custom'];
+    const currentIndex = order.indexOf(theme);
+    const next = order[(currentIndex + 1) % order.length];
     onThemeChange(next);
   };
+
+  const themeLabel =
+    theme === 'liquid'
+      ? 'Liquid Glass'
+      : theme === 'paper'
+      ? 'Light'
+      : theme === 'custom'
+      ? cmsData.customTheme?.name || 'Custom'
+      : 'Dark';
 
   const navItems = [
     { id: 'home', label: 'Overview' },
     { id: 'work', label: 'Projects' },
+    { id: 'resume', label: 'Resume' },
     { id: 'about', label: 'About' },
     { id: 'labs', label: 'Labs' },
     { id: 'notes', label: 'Writing' },
-    { id: 'contact', label: 'Contact & Feedback' }
+    { id: 'contact', label: 'Contact' }
   ];
 
   return (
     <header className="sticky top-0 z-40 glass-panel border-b border-[var(--border-color)] transition-colors">
-      <div className="max-w-6xl mx-auto h-16 px-4 sm:px-8 flex items-center justify-between gap-4">
-        {/* Left: Person Identity & Avatar */}
+      <div className="max-w-6xl mx-auto h-14 sm:h-16 px-4 sm:px-8 flex items-center justify-between gap-4 sm:gap-8">
+        {/* Zone 1: Single-line Brand Wordmark */}
         <button
+          type="button"
           onClick={() => {
             soundManager.playTick();
             onRouteChange('home');
           }}
-          className="flex items-center gap-3 text-left group shrink-0"
+          className="font-display font-bold text-base sm:text-lg tracking-tight text-[var(--text-main)] hover:text-[var(--accent)] transition-colors whitespace-nowrap shrink-0"
         >
-          <img
-            src={cmsData.owner.avatarUrl}
-            alt={cmsData.owner.name}
-            className="w-9 h-9 rounded-xl object-cover border border-[var(--border-strong)] group-hover:border-[var(--accent)] transition-all duration-300 group-hover:scale-105"
-          />
-          <div>
-            <div className="font-display font-bold text-sm text-[var(--text-main)] leading-tight">
-              {cmsData.owner.name}
-            </div>
-            <div className="font-mono text-[11px] text-[var(--text-muted)] leading-tight">
-              @{cmsData.owner.handle}
-            </div>
-          </div>
+          {cmsData.owner.name}
         </button>
 
-        {/* Center: Clean Minimal Navigation */}
+        {/* Zone 2: Desktop Navigation Links */}
         <nav
-          className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-[var(--bg-page)]/50 border border-[var(--border-color)]"
+          className="hidden lg:flex items-center gap-6 text-xs sm:text-sm font-medium text-[var(--text-muted)]"
           aria-label="Primary Portfolio Navigation"
         >
           {navItems.map(item => {
@@ -84,14 +85,15 @@ export const HUD: React.FC<HUDProps> = ({
             return (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => {
                   soundManager.playTick();
                   onRouteChange(item.id);
                 }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200 ${
+                className={`py-1.5 whitespace-nowrap shrink-0 transition-colors border-b-2 ${
                   active
-                    ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent)] font-semibold shadow-sm border border-[var(--border-strong)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
+                    ? 'text-[var(--text-main)] font-semibold border-[var(--accent)]'
+                    : 'border-transparent hover:text-[var(--text-main)]'
                 }`}
               >
                 {item.label}
@@ -100,21 +102,22 @@ export const HUD: React.FC<HUDProps> = ({
           })}
         </nav>
 
-        {/* Right: Clean Animated Icon Buttons */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Zone 3: Action Controls */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {isAdminUnlocked && (
             <button
+              type="button"
               onClick={() => {
                 soundManager.playTick();
                 onRouteChange('admin');
               }}
-              className={`icon-btn-fluid p-2.5 rounded-xl border transition-all ${
+              className={`icon-btn-fluid p-2 sm:p-2.5 rounded-xl border transition-all ${
                 currentRoute === 'admin'
                   ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
                   : 'glass-card text-[var(--accent)] border-[var(--accent)]/50'
               }`}
-              title="Owner Dashboard"
-              aria-label="Owner Dashboard"
+              title="Owner Studio"
+              aria-label="Owner Studio"
             >
               <Lock className="w-4 h-4" />
             </button>
@@ -122,48 +125,58 @@ export const HUD: React.FC<HUDProps> = ({
 
           {/* Terminal Icon Trigger (`) */}
           <button
+            type="button"
             onClick={() => {
               soundManager.playTick();
               onOpenTerminal();
             }}
-            className="icon-btn-fluid group p-2.5 rounded-xl glass-card text-[var(--text-main)] hover:text-[var(--accent)]"
+            className="icon-btn-fluid group p-2 sm:p-2.5 rounded-xl glass-card text-[var(--text-main)] hover:text-[var(--accent)]"
             title="Interactive Terminal (`)"
             aria-label="Open Interactive Terminal"
           >
-            <TerminalIcon className="w-4 h-4 text-[var(--accent)] transition-transform duration-300 group-hover:scale-110" />
+            <TerminalIcon className="w-4 h-4 text-[var(--accent)] transition-transform duration-200 group-hover:scale-105" />
           </button>
 
           {/* Command Palette Icon Trigger */}
           <button
+            type="button"
             onClick={() => {
               soundManager.playTick();
               onOpenCommandPalette();
             }}
-            className="icon-btn-fluid group p-2.5 rounded-xl glass-card text-[var(--text-muted)] hover:text-[var(--text-main)]"
+            className="icon-btn-fluid group p-2 sm:p-2.5 rounded-xl glass-card text-[var(--text-muted)] hover:text-[var(--text-main)]"
             title="Quick Search (Ctrl+K)"
             aria-label="Open Command Palette"
           >
-            <Search className="w-4 h-4 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
+            <Search className="w-4 h-4 transition-transform duration-200 group-hover:scale-105" />
           </button>
 
-          {/* Fluid Animated Theme Icon Switcher */}
+          {/* Fluid Theme Switcher (Liquid Glass, Dark, Light, Custom) */}
           <button
+            type="button"
             onClick={cycleTheme}
-            className="icon-btn-fluid group p-2.5 rounded-xl glass-card text-[var(--text-main)]"
-            title={`Switch Theme (${theme === 'paper' ? 'Light' : theme === 'hc' ? 'High Contrast' : 'Dark'})`}
-            aria-label="Toggle color theme"
+            className="icon-btn-fluid group px-2.5 py-2 rounded-xl glass-card text-[var(--text-main)] flex items-center gap-1.5"
+            title={`Theme: ${themeLabel} (Click to switch)`}
+            aria-label={`Switch theme, current is ${themeLabel}`}
           >
-            <div className="relative w-4 h-4 flex items-center justify-center transition-transform duration-500 group-hover:rotate-45">
-              {theme === 'dark' && <Moon className="w-4 h-4 text-[var(--cyan)]" />}
+            <div className="relative w-4 h-4 flex items-center justify-center">
+              {theme === 'liquid' && <Droplets className="w-4 h-4 text-[var(--cyan)]" />}
+              {theme === 'dark' && <Moon className="w-4 h-4 text-[var(--accent)]" />}
               {theme === 'paper' && <Sun className="w-4 h-4 text-[var(--amber)]" />}
-              {theme === 'hc' && <Contrast className="w-4 h-4 text-[var(--accent)]" />}
+              {theme === 'custom' && <Palette className="w-4 h-4 text-[var(--accent)]" />}
             </div>
+            <span className="hidden sm:inline font-mono text-[11px] text-[var(--text-muted)] group-hover:text-[var(--text-main)] whitespace-nowrap">
+              {themeLabel}
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Mobile Navigation Strip */}
-      <div className="md:hidden border-t border-[var(--border-color)] px-4 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      {/* Responsive Mobile & Tablet Navigation Bar (Wraps cleanly — no trackpad swipe required) */}
+      <nav
+        className="lg:hidden border-t border-[var(--border-color)] px-3 py-2 flex flex-wrap items-center justify-center sm:justify-start gap-1.5"
+        aria-label="Mobile Navigation"
+      >
         {navItems.map(item => {
           const active =
             currentRoute === item.id ||
@@ -171,11 +184,12 @@ export const HUD: React.FC<HUDProps> = ({
           return (
             <button
               key={item.id}
+              type="button"
               onClick={() => {
                 soundManager.playTick();
                 onRouteChange(item.id);
               }}
-              className={`px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
                 active
                   ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent)] font-semibold border border-[var(--border-strong)]'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -185,7 +199,7 @@ export const HUD: React.FC<HUDProps> = ({
             </button>
           );
         })}
-      </div>
+      </nav>
     </header>
   );
 };

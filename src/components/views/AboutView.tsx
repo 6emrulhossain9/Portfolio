@@ -29,7 +29,7 @@ export const AboutView: React.FC = () => {
           />
           <div>
             <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent)] block mb-1">
-              ABOUT // @{owner.handle}
+              Profile &amp; Background
             </span>
             <h1 className="font-display font-bold text-2xl sm:text-3xl text-[var(--text-main)]">
               {owner.name}
@@ -41,7 +41,7 @@ export const AboutView: React.FC = () => {
         </div>
 
         {/* Sub-navigation Tabs */}
-        <div className="flex items-center gap-1 p-1 rounded-xl glass-card font-mono text-xs self-start md:self-auto">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl glass-card font-mono text-xs self-start md:self-auto">
           {[
             { id: 'story', label: 'Background' },
             { id: 'roadmap', label: `Skills (${skills.length})` },
@@ -55,7 +55,7 @@ export const AboutView: React.FC = () => {
                   soundManager.playTick();
                   setActiveTab(tab.id as 'story' | 'roadmap' | 'extras');
                 }}
-                className={`px-3.5 py-1.5 rounded-lg transition-colors ${
+                className={`px-3.5 py-2 rounded-lg transition-colors ${
                   active
                     ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'

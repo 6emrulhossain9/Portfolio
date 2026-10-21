@@ -1,21 +1,27 @@
+import type { PortfolioCMSData } from '../types/index.ts';
+import { DEFAULT_CMS_DATA } from '../data/portfolioData.ts';
+import { verifyPasscode } from './validation.ts';
+
 export interface TerminalResponse {
   type: 'output' | 'error' | 'success' | 'info';
   lines: string[];
-  action?: 'theme' | 'navigate' | 'close' | 'clear' | 'hire' | 'admin';
+  action?: 'theme' | 'navigate' | 'close' | 'clear' | 'hire' | 'admin' | 'resume';
   payload?: string;
 }
 
 export function executeCommand(
   rawInput: string,
-  adminPasscode: string = '6emrulhossain9'
+  adminPasscodeHash: string = DEFAULT_CMS_DATA.adminPasscodeHash,
+  cmsData: PortfolioCMSData = DEFAULT_CMS_DATA
 ): TerminalResponse {
   const trimmed = rawInput.trim();
   if (!trimmed) {
     return { type: 'output', lines: [''] };
   }
 
-  // Silent secret code check: if the user enters the exact secret passcode directly
-  if (trimmed === adminPasscode || trimmed === '6emrulhossain9') {
+  // Silent secret code check: verifies strictly against the active adminPasscodeHash.
+  // Once updated by the owner, any previous secret code is permanently invalidated.
+  if (verifyPasscode(trimmed, adminPasscodeHash)) {
     return {
       type: 'success',
       lines: ['[SESSION AUTHENTICATED]', 'Opening control center...'],
@@ -27,13 +33,11 @@ export function executeCommand(
   const cmd = parts[0].toLowerCase();
   const args = parts.slice(1);
 
-  // Also allow `admin <passcode>` or `sudo <passcode>` only when the exact secret code is supplied
   if (
     (cmd === 'admin' || cmd === 'sudo') &&
     args.length > 0 &&
-    (args[0] === adminPasscode ||
-      args[0] === '6emrulhossain9' ||
-      (args[0] === 'admin' && (args[1] === adminPasscode || args[1] === '6emrulhossain9')))
+    (verifyPasscode(args[0], adminPasscodeHash) ||
+      (args[0] === 'admin' && args[1] ? verifyPasscode(args[1], adminPasscodeHash) : false))
   ) {
     return {
       type: 'success',
@@ -42,35 +46,52 @@ export function executeCommand(
     };
   }
 
+  const { owner, projects, notes, skills, zooniverseProjects, resume } = cmsData;
+
   switch (cmd) {
     case 'help':
       return {
         type: 'info',
         lines: [
-          'EMRUL HOSSAIN // PORTFOLIO SHELL',
+          `${owner.name.toUpperCase()} — PORTFOLIO SHELL`,
           'Available commands:',
-          '  help                  - List available commands',
-          '  whoami                - Display identity & academic summary',
-          '  socials               - List verified @6emrulhossain9 links',
-          '  ls [work|notes|labs]  - List projects, writeups, or research labs',
-          '  cat <about|security>  - Read concise bio or security posture',
-          '  theme <dark|paper|hc> - Switch display theme',
-          '  sudo hire-me          - Open direct contact & feedback page',
-          '  clear                 - Clear terminal output',
-          '  exit                  - Close terminal'
+          '  help                               - List available commands',
+          '  whoami                             - Display live identity & academic summary',
+          '  resume / cv                        - Open interactive Resume & CV viewer',
+          '  socials                            - List verified profile links',
+          '  ls [work|notes|labs|skills]        - List live projects, writeups, or skills',
+          '  cat <about|resume|security>        - Read live bio, CV summary, or security posture',
+          '  theme <liquid|dark|paper|custom>   - Switch display theme',
+          '  sudo hire-me                       - Open direct contact & feedback page',
+          '  clear                              - Clear terminal output',
+          '  exit                               - Close terminal'
         ]
       };
 
-    case 'whoami':
+    case 'whoami': {
+      const primaryEdu = owner.education[0];
       return {
         type: 'success',
         lines: [
-          'NAME:       Md. Emrul Hossain (@6emrulhossain9)',
-          'ROLE:       Cybersecurity Practitioner · CSE Student (TryHackMe Top 6%)',
-          'EDUCATION:  B.Sc. in CSE, Northern University Bangladesh (2023–2027)',
-          'LOCATION:   Dhaka, Bangladesh (UTC+06:00)',
-          'FOCUS:      AWS Cloud Security, Terraform IaC, DevSecOps CI/CD, Web VAPT'
+          `NAME:       ${owner.name} (@${owner.handle})`,
+          `HEADLINE:   ${owner.headline}`,
+          `EDUCATION:  ${primaryEdu ? `${primaryEdu.degree}, ${primaryEdu.institution} (${primaryEdu.period})` : 'B.Sc. in CSE'}`,
+          `LOCATION:   ${owner.location} (${owner.timezone})`,
+          `FOCUS:      ${owner.positioning}`
         ]
+      };
+    }
+
+    case 'resume':
+    case 'cv':
+      return {
+        type: 'success',
+        lines: [
+          `Opening ${resume.title}...`,
+          `Target Role: ${resume.targetRole}`,
+          `Status: ${resume.availability}`
+        ],
+        action: 'resume'
       };
 
     case 'socials':
@@ -78,14 +99,14 @@ export function executeCommand(
       return {
         type: 'output',
         lines: [
-          'VERIFIED PROFILES (@6emrulhossain9):',
-          '  GitHub:      https://github.com/6emrulhossain9',
-          '  LinkedIn:    https://www.linkedin.com/in/6emrulhossain9',
-          '  TryHackMe:   https://tryhackme.com/p/6emrulhossain9 (Top 6%)',
-          '  YouTube:     https://www.youtube.com/@6emrulhossain9',
-          '  Medium:      https://medium.com/@6emrulhossain9',
-          '  Zooniverse:  https://www.zooniverse.org/users/6emrulhossain9',
-          '  Bluesky:     https://bsky.app/profile/6emrulhossain9.bsky.social'
+          `VERIFIED PROFILES (@${owner.handle}):`,
+          `  GitHub:      ${owner.githubUrl}`,
+          `  LinkedIn:    ${owner.linkedinUrl}`,
+          `  TryHackMe:   ${owner.tryhackmeUrl}`,
+          `  YouTube:     ${owner.youtubeUrl}`,
+          `  Medium:      ${owner.mediumUrl}`,
+          `  Zooniverse:  ${owner.zooniverseUrl}`,
+          `  Bluesky:     ${owner.blueskyUrl}`
         ]
       };
 
@@ -95,12 +116,8 @@ export function executeCommand(
         return {
           type: 'output',
           lines: [
-            '[WRITEUPS & TUTORIALS]',
-            '- tryhackme-sql-injection-lab-walkthrough',
-            '- cisco-packet-tracer-multi-router-guide',
-            '- first-100-tryhackme-rooms',
-            '- iam-cloud-security-foundations',
-            '- ci-pipeline-security-checks'
+            `[WRITEUPS & TUTORIALS (${notes.length})]`,
+            ...notes.map(n => `- ${n.slug} (${n.date})`)
           ]
         };
       }
@@ -108,25 +125,26 @@ export function executeCommand(
         return {
           type: 'output',
           lines: [
-            '[LABS & CITIZEN SCIENCE]',
+            `[LABS & CITIZEN SCIENCE (${zooniverseProjects.length + 1})]`,
             '- AWS IAM Least-Privilege Policy Analyzer',
-            '- Planet Hunters TESS',
-            '- Bursts from Space',
-            '- Baby Star Search',
-            '- HumBug Acoustic Surveillance'
+            ...zooniverseProjects.map(z => `- ${z.name} (${z.discipline})`)
+          ]
+        };
+      }
+      if (target === 'skills') {
+        return {
+          type: 'output',
+          lines: [
+            `[TECHNICAL SKILLS (${skills.length})]`,
+            ...skills.map(s => `- ${s.area} [${s.level}]`)
           ]
         };
       }
       return {
         type: 'output',
         lines: [
-          '[PROJECTS]',
-          '- aws-secure-baseline-terraform',
-          '- web-app-vapt-lab',
-          '- cisco-packet-tracer-multi-router',
-          '- secure-cicd-github-actions',
-          '- docker-container-hardening',
-          '- mastercard-cybersecurity-simulation'
+          `[PROJECTS (${projects.length})]`,
+          ...projects.map(p => `- ${p.slug} (${p.domain} · ${p.year})`)
         ]
       };
     }
@@ -136,16 +154,26 @@ export function executeCommand(
       if (!target) {
         return {
           type: 'error',
-          lines: ['Usage: cat <about|security>']
+          lines: ['Usage: cat <about|resume|security>']
         };
       }
       if (target === 'about' || target === 'manifesto') {
         return {
           type: 'output',
           lines: [
-            'Md. Emrul Hossain (@6emrulhossain9)',
-            'CSE student at Northern University Bangladesh & TryHackMe Top 6% practitioner.',
-            'Building least-privilege cloud baselines and automated DevSecOps pipelines.'
+            `${owner.name} (@${owner.handle})`,
+            ...owner.bioParagraphs
+          ]
+        };
+      }
+      if (target === 'resume' || target === 'cv') {
+        return {
+          type: 'output',
+          lines: [
+            `${resume.title} (${resume.lastUpdated})`,
+            `Role Focus: ${resume.targetRole}`,
+            `Summary: ${resume.summary}`,
+            ...resume.highlights.map(h => `• ${h}`)
           ]
         };
       }
@@ -154,22 +182,31 @@ export function executeCommand(
           type: 'output',
           lines: [
             'SECURITY POSTURE:',
-            '- Strict CSP headers & zero third-party ad/tracking scripts',
+            '- Salted SHA-256 cryptographic authentication & constant-time verification',
+            '- Strict CSP headers, URL sanitization & zero third-party ad/tracking scripts',
             '- Anti-scraping email protection & rate-limited forms',
-            '- PGP Key ID: 0x9E7F4C82A13D05B7'
+            `- PGP Key ID: ${owner.pgpKeyId}`
           ]
         };
       }
       return {
         type: 'error',
-        lines: [`cat: ${target}: No such file. Try: cat about`]
+        lines: [`cat: ${target}: No such file. Try: cat about | cat resume | cat security`]
       };
     }
 
     case 'theme': {
       const mode = args[0]?.toLowerCase();
-      if (mode === 'dark' || mode === 'paper' || mode === 'hc' || mode === 'light') {
-        const normalized = mode === 'light' ? 'paper' : mode;
+      if (
+        mode === 'liquid' ||
+        mode === 'glass' ||
+        mode === 'dark' ||
+        mode === 'paper' ||
+        mode === 'light' ||
+        mode === 'custom'
+      ) {
+        const normalized =
+          mode === 'light' ? 'paper' : mode === 'glass' ? 'liquid' : mode;
         return {
           type: 'success',
           lines: [`Theme updated to [${normalized.toUpperCase()}].`],
@@ -179,7 +216,7 @@ export function executeCommand(
       }
       return {
         type: 'error',
-        lines: ['Usage: theme <dark|paper|hc>']
+        lines: ['Usage: theme <liquid|dark|paper|custom>']
       };
     }
 

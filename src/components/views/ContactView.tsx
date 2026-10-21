@@ -131,7 +131,7 @@ export const ContactView: React.FC = () => {
       <div className="border-b border-[var(--border-color)] pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent)] block mb-1">
-            CONNECT // @{owner.handle}
+            Direct Channel &amp; Endorsements
           </span>
           <h1 className="font-display font-bold text-3xl sm:text-4xl text-[var(--text-main)]">
             Contact &amp; Feedback

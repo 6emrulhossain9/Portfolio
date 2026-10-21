@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateContactForm, ClientRateLimiter } from './validation.ts';
+import {
+  validateContactForm,
+  ClientRateLimiter,
+  hashPasscode,
+  verifyPasscode,
+  sanitizeUrl
+} from './validation.ts';
 
 test('validateContactForm: passes valid submission', () => {
   const result = validateContactForm({
@@ -49,4 +55,18 @@ test('ClientRateLimiter: enforces cooldown window', () => {
   limiter.recordSubmission();
   assert.equal(limiter.canSubmit(), false);
   assert.ok(limiter.getRemainingSeconds() <= 2);
+});
+
+test('hashPasscode and verifyPasscode: hashes with salted SHA-256 and verifies in constant time', () => {
+  const hash1 = hashPasscode('my-new-secret-2026');
+  assert.ok(hash1.startsWith('sha256:'));
+  assert.equal(verifyPasscode('my-new-secret-2026', hash1), true);
+  assert.equal(verifyPasscode('6emrulhossain9', hash1), false);
+});
+
+test('sanitizeUrl: blocks dangerous XSS schemes and preserves valid URLs', () => {
+  assert.equal(sanitizeUrl('javascript:alert(1)'), '');
+  assert.equal(sanitizeUrl('data:text/html,<script>alert(1)</script>', true), '');
+  assert.equal(sanitizeUrl('https://github.com/6emrulhossain9'), 'https://github.com/6emrulhossain9');
+  assert.equal(sanitizeUrl('data:application/pdf;base64,JVBERi0=', true), 'data:application/pdf;base64,JVBERi0=');
 });

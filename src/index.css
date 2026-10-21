@@ -2,82 +2,106 @@
 
 @layer base {
   :root,
-  .theme-dark {
-    --bg-page: #070B12;
-    --bg-surface: rgba(15, 23, 42, 0.72);
-    --bg-surface-solid: #0F172A;
-    --bg-surface-elevated: rgba(30, 41, 59, 0.78);
-    --bg-code: #06090F;
-    --border-color: rgba(148, 163, 184, 0.16);
-    --border-strong: rgba(148, 163, 184, 0.30);
+  .theme-liquid {
+    --bg-page: #070C18;
+    --bg-surface: rgba(255, 255, 255, 0.065);
+    --bg-surface-solid: rgba(13, 21, 38, 0.78);
+    --bg-surface-elevated: rgba(255, 255, 255, 0.11);
+    --bg-code: rgba(5, 9, 20, 0.84);
+    --border-color: rgba(255, 255, 255, 0.15);
+    --border-strong: rgba(255, 255, 255, 0.28);
 
     --text-main: #F8FAFC;
-    --text-muted: #94A3B8;
-    --text-dim: #64748B;
+    --text-muted: #CBD5E1;
+    --text-dim: #94A3B8;
+
+    --accent: #34D399;
+    --accent-fg: #032218;
+    --signal: #34D399;
+    --cyan: #38BDF8;
+    --threat: #FB7185;
+    --amber: #FBBF24;
+    --violet: #A5B4FC;
+
+    --glass-blur: 28px;
+    --glass-saturate: 190%;
+    --card-radius: 1.25rem;
+
+    --glass-bg: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(255, 255, 255, 0.04) 52%,
+      rgba(255, 255, 255, 0.09) 100%
+    );
+    --glass-border: rgba(255, 255, 255, 0.22);
+    --glass-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
+      0 20px 48px -12px rgba(2, 6, 23, 0.52);
+  }
+
+  .theme-dark {
+    --bg-page: #090B10;
+    --bg-surface: rgba(17, 21, 30, 0.82);
+    --bg-surface-solid: #11151E;
+    --bg-surface-elevated: rgba(28, 34, 48, 0.88);
+    --bg-code: #06080C;
+    --border-color: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.18);
+
+    --text-main: #F3F4F6;
+    --text-muted: #9CA3AF;
+    --text-dim: #6B7280;
 
     --accent: #10B981;
-    --accent-fg: #042F1E;
+    --accent-fg: #032218;
     --signal: #10B981;
     --cyan: #38BDF8;
     --threat: #F43F5E;
     --amber: #F59E0B;
     --violet: #818CF8;
 
-    --glass-bg: rgba(15, 23, 42, 0.65);
+    --glass-blur: 20px;
+    --glass-saturate: 150%;
+    --card-radius: 1rem;
+
+    --glass-bg: rgba(17, 21, 30, 0.80);
     --glass-border: rgba(255, 255, 255, 0.10);
-    --glass-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.55);
+    --glass-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+      0 14px 36px -10px rgba(0, 0, 0, 0.55);
   }
 
   .theme-paper {
-    --bg-page: #F8FAFC;
-    --bg-surface: rgba(255, 255, 255, 0.78);
+    --bg-page: #F7F7F5;
+    --bg-surface: rgba(255, 255, 255, 0.88);
     --bg-surface-solid: #FFFFFF;
-    --bg-surface-elevated: rgba(241, 245, 249, 0.88);
+    --bg-surface-elevated: rgba(241, 241, 238, 0.94);
     --bg-code: #0F172A;
-    --border-color: rgba(15, 23, 42, 0.10);
-    --border-strong: rgba(15, 23, 42, 0.20);
+    --border-color: rgba(15, 23, 42, 0.09);
+    --border-strong: rgba(15, 23, 42, 0.18);
 
-    --text-main: #0F172A;
-    --text-muted: #475569;
-    --text-dim: #64748B;
+    --text-main: #111827;
+    --text-muted: #4B5563;
+    --text-dim: #6B7280;
 
-    --accent: #059669;
+    --accent: #047857;
     --accent-fg: #FFFFFF;
-    --signal: #059669;
-    --cyan: #0284C7;
-    --threat: #E11D48;
-    --amber: #D97706;
-    --violet: #4F46E5;
+    --signal: #047857;
+    --cyan: #0369A1;
+    --threat: #BE123C;
+    --amber: #B45309;
+    --violet: #4338CA;
 
-    --glass-bg: rgba(255, 255, 255, 0.72);
+    --glass-blur: 20px;
+    --glass-saturate: 140%;
+    --card-radius: 1rem;
+
+    --glass-bg: rgba(255, 255, 255, 0.86);
     --glass-border: rgba(15, 23, 42, 0.10);
-    --glass-shadow: 0 12px 36px -10px rgba(15, 23, 42, 0.08);
-  }
-
-  .theme-hc {
-    --bg-page: #000000;
-    --bg-surface: #0A0A0A;
-    --bg-surface-solid: #0A0A0A;
-    --bg-surface-elevated: #171717;
-    --bg-code: #000000;
-    --border-color: #FFFFFF;
-    --border-strong: #FFFFFF;
-
-    --text-main: #FFFFFF;
-    --text-muted: #E5E5E5;
-    --text-dim: #CCCCCC;
-
-    --accent: #00FF66;
-    --accent-fg: #000000;
-    --signal: #00FF66;
-    --cyan: #00FFFF;
-    --threat: #FF3355;
-    --amber: #FFCC00;
-    --violet: #C4B5FD;
-
-    --glass-bg: #0A0A0A;
-    --glass-border: #FFFFFF;
-    --glass-shadow: none;
+    --glass-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+      0 10px 30px -10px rgba(15, 23, 42, 0.06);
   }
 }
 
@@ -88,6 +112,17 @@ body {
   overflow-x: hidden;
   line-height: 1.6;
   transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Apple Liquid Glass ambient spatial mesh backdrop */
+html.theme-liquid body {
+  background-color: #070C18;
+  background-image:
+    radial-gradient(at 15% 15%, rgba(56, 189, 248, 0.18) 0px, transparent 52%),
+    radial-gradient(at 85% 16%, rgba(52, 211, 153, 0.15) 0px, transparent 50%),
+    radial-gradient(at 50% 85%, rgba(129, 140, 248, 0.16) 0px, transparent 55%);
+  background-attachment: fixed;
 }
 
 .font-display {
@@ -104,36 +139,59 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Glassmorphism surfaces */
+/* Glassmorphism & Apple Liquid Glass surfaces */
 .glass-panel {
   background: var(--glass-bg);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur, 28px)) saturate(var(--glass-saturate, 180%));
+  -webkit-backdrop-filter: blur(var(--glass-blur, 28px)) saturate(var(--glass-saturate, 180%));
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
 }
 
 .glass-card {
   background: var(--bg-surface);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-saturate, 165%));
+  -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-saturate, 165%));
   border: 1px solid var(--border-color);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  border-radius: var(--card-radius, 1rem);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html.theme-liquid .glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.10) 0%,
+    rgba(255, 255, 255, 0.035) 55%,
+    rgba(255, 255, 255, 0.075) 100%
+  );
+  backdrop-filter: blur(var(--glass-blur, 30px)) saturate(var(--glass-saturate, 200%));
+  -webkit-backdrop-filter: blur(var(--glass-blur, 30px)) saturate(var(--glass-saturate, 200%));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    0 14px 36px -12px rgba(2, 6, 23, 0.45);
 }
 
 .glass-card:hover {
-  border-color: var(--accent);
+  border-color: var(--border-strong);
+}
+
+html.theme-liquid .glass-card:hover {
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+    0 18px 40px -10px rgba(2, 6, 23, 0.55);
 }
 
 /* Fluid Icon Interaction */
 .icon-btn-fluid {
-  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, background-color 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, background-color 0.2s ease;
 }
 .icon-btn-fluid:hover {
-  transform: translateY(-1px) scale(1.06);
+  transform: translateY(-1px);
 }
 .icon-btn-fluid:active {
-  transform: scale(0.92);
+  transform: scale(0.95);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -144,13 +202,14 @@ body {
   scrollbar-width: none;
 }
 
-/* Focus visibility */
+/* Focus visibility for keyboard / non-trackpad accessibility */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--cyan) !important;
+select:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--accent) !important;
   outline-offset: 2px !important;
 }
 
@@ -168,4 +227,27 @@ select:focus-visible {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent);
+}
+
+/* Print-ready CV / Resume rules */
+@media print {
+  header,
+  footer,
+  canvas,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .print-sheet {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
 }

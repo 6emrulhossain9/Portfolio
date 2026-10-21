@@ -48,10 +48,10 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({
       <div className="border-b border-[var(--border-color)] pb-6 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent)] block mb-2">
-            TECHNICAL ARCHIVE // @6EMRULHOSSAIN9
+            Case Studies &amp; Engineering Archive
           </span>
           <h1 className="font-display font-bold text-3xl sm:text-4xl text-[var(--text-main)]">
-            Case Studies &amp; Security Labs
+            Security &amp; Infrastructure Work
           </h1>
           <p className="mt-2 text-sm text-[var(--text-muted)] max-w-2xl">
             Hands-on security engineering builds, network topologies, vulnerability assessments, and
@@ -60,7 +60,7 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({
         </div>
 
         {/* Layout Switcher */}
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] self-start md:self-auto font-mono text-xs">
+        <div className="flex items-center gap-1 p-1 rounded-xl glass-card self-start md:self-auto font-mono text-xs">
           {[
             { id: 'grid', label: 'Grid', icon: LayoutGrid },
             { id: 'linear', label: 'List', icon: List },
@@ -75,7 +75,7 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({
                   soundManager.playTick();
                   setLayoutMode(mode.id as 'grid' | 'linear' | 'matrix');
                 }}
-                className={`px-3 py-1.5 rounded-md flex items-center gap-1.5 transition-colors ${
+                className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors ${
                   active
                     ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -89,9 +89,9 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({
         </div>
       </div>
 
-      {/* Filter & Search Bar */}
+      {/* Filter & Search Bar (Wraps cleanly for mouse/touch without horizontal scrolling) */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-8">
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0">
+        <div className="flex flex-wrap items-center gap-2">
           {domains.map(d => {
             const active = selectedDomain === d.id;
             return (
@@ -101,10 +101,10 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({
                   soundManager.playTick();
                   setSelectedDomain(d.id);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors shrink-0 border ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-mono transition-colors border ${
                   active
                     ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent)] border-[var(--accent)] font-semibold'
-                    : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-color)] hover:text-[var(--text-main)]'
+                    : 'glass-card text-[var(--text-muted)] hover:text-[var(--text-main)]'
                 }`}
               >
                 {d.label}
@@ -114,13 +114,13 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({
         </div>
 
         <div className="relative min-w-[260px]">
-          <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Filter by tool, topic, or title..."
-            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] text-xs font-mono text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)] placeholder:text-[var(--text-dim)]"
+            className="w-full pl-9 pr-3.5 py-2 rounded-xl glass-card text-xs font-mono text-[var(--text-main)] focus:outline-none focus:border-[var(--accent)] placeholder:text-[var(--text-dim)]"
             aria-label="Filter projects by search query"
           />
         </div>
@@ -138,15 +138,20 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({
               }}
               tabIndex={0}
               role="button"
-              onKeyDown={e => e.key === 'Enter' && onSelectProject(project.slug)}
-              className="group cursor-pointer rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent)] p-6 transition-all flex flex-col justify-between"
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectProject(project.slug);
+                }
+              }}
+              className="group cursor-pointer glass-card p-6 transition-all flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)] mb-3">
-                  <span className="text-[var(--cyan)] uppercase font-semibold">
+                  <span className="text-[var(--cyan)] uppercase font-medium">
                     {project.domain} · {project.year}
                   </span>
-                  <span className="px-2 py-0.5 rounded text-[11px] bg-[var(--bg-surface-elevated)] text-[var(--accent)] border border-[var(--border-color)]">
+                  <span className="text-[11px] text-[var(--text-dim)]">
                     {project.status}
                   </span>
                 </div>
@@ -159,20 +164,20 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({
                   {project.subtitle}
                 </p>
 
-                <div className="mt-4 p-3 rounded-lg bg-[var(--bg-page)] border border-[var(--border-color)] text-xs font-mono">
-                  <span className="text-[var(--text-dim)] block text-[10px] uppercase mb-0.5">
-                    KEY OUTCOME
+                <div className="mt-4 pt-3 border-t border-[var(--border-color)] text-xs">
+                  <span className="font-mono text-[10px] text-[var(--text-dim)] uppercase block mb-0.5">
+                    Outcome
                   </span>
-                  <span className="text-[var(--text-main)]">{project.outcomeMetric}</span>
+                  <span className="text-[var(--text-main)] font-medium">{project.outcomeMetric}</span>
                 </div>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-[var(--border-color)] flex items-center justify-between text-xs font-mono">
-                <span className="text-[var(--text-dim)] truncate max-w-[180px]">
-                  {project.tools.slice(0, 2).join(' · ')}
+              <div className="mt-5 pt-3.5 border-t border-[var(--border-color)] flex items-center justify-between text-xs font-mono">
+                <span className="text-[var(--text-dim)] truncate max-w-[190px]">
+                  {project.tools.slice(0, 3).join(' · ')}
                 </span>
-                <span className="text-[var(--accent)] font-semibold inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                  <span>Open</span>
+                <span className="text-[var(--accent)] font-medium inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                  <span>Inspect</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </span>
               </div>

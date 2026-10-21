@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import type {
   PortfolioCMSData,
   OwnerProfile,
+  ResumeConfig,
   ProjectDossier,
   NotePost,
   SkillItem,
@@ -9,14 +10,21 @@ import type {
   ContactSubmission,
   FeedbackItem,
   FolioTrainingConfig,
-  FolioKnowledgeItem
+  FolioKnowledgeItem,
+  ThemeMode,
+  CustomThemeConfig
 } from '../types';
 import {
+  CMS_STORAGE_KEY,
+  PASSCODE_VAULT_KEY,
   loadCMSData,
   saveCMSData,
   cloneDefaultCMSData,
   mergeWithDefaults,
   updateOwnerProfile,
+  updateResumeConfig,
+  updateCustomThemeConfig,
+  updateAdminPasscode,
   upsertProject,
   deleteProject,
   upsertNote,
@@ -41,6 +49,9 @@ interface PortfolioContextValue {
   isAdminUnlocked: boolean;
   setIsAdminUnlocked: (unlocked: boolean) => void;
   updateOwner: (updates: Partial<OwnerProfile>) => void;
+  updateResume: (updates: Partial<ResumeConfig>) => void;
+  updateDefaultTheme: (theme: ThemeMode) => void;
+  updateCustomTheme: (updates: Partial<CustomThemeConfig>) => void;
   saveProject: (project: ProjectDossier) => void;
   removeProject: (projectId: string) => void;
   saveNote: (note: NotePost) => void;
@@ -67,14 +78,102 @@ const PortfolioContext = createContext<PortfolioContextValue | null>(null);
 
 export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cmsData, setCmsData] = useState<PortfolioCMSData>(() => loadCMSData());
-  const [isAdminUnlocked, setIsAdminUnlocked] = useState<boolean>(false);
+  const [isAdminUnlocked, setIsAdminUnlockedState] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        return window.sessionStorage.getItem('emrul_admin_unlocked') === '1';
+      } catch {}
+    }
+    return false;
+  });
 
+  const hasHydratedFromServer = useRef(false);
+
+  const setIsAdminUnlocked = (unlocked: boolean) => {
+    setIsAdminUnlockedState(unlocked);
+    if (typeof window !== 'undefined') {
+      try {
+        if (unlocked) {
+          window.sessionStorage.setItem('emrul_admin_unlocked', '1');
+        } else {
+          window.sessionStorage.removeItem('emrul_admin_unlocked');
+        }
+      } catch {}
+    }
+  };
+
+  // Initial hydrate from server-side persistent CMS state if available
+  useEffect(() => {
+    let mounted = true;
+    fetch('/api/cms')
+      .then(r => (r.ok ? r.json() : null))
+      .then(payload => {
+        if (!mounted) return;
+        if (payload?.data && typeof payload.data === 'object') {
+          const merged = mergeWithDefaults(payload.data);
+          // Respect locally updated vault hash if already set
+          const localVaultHash = window.localStorage.getItem(PASSCODE_VAULT_KEY);
+          if (localVaultHash && localVaultHash.startsWith('sha256:')) {
+            merged.adminPasscodeHash = localVaultHash;
+          }
+          setCmsData(merged);
+          saveCMSData(merged);
+        }
+        hasHydratedFromServer.current = true;
+      })
+      .catch(() => {
+        hasHydratedFromServer.current = true;
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Persist every CMS update instantaneously to localStorage, server, and document title
   useEffect(() => {
     saveCMSData(cmsData);
+
+    if (typeof document !== 'undefined' && cmsData.owner.name) {
+      document.title = `${cmsData.owner.name} (@${cmsData.owner.handle}) — ${cmsData.owner.headline}`;
+    }
+
+    if (hasHydratedFromServer.current) {
+      fetch('/api/cms', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: cmsData })
+      }).catch(() => {});
+    }
   }, [cmsData]);
+
+  // Listen for cross-tab storage updates so changes in another tab reflect immediately
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === CMS_STORAGE_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          setCmsData(mergeWithDefaults(parsed));
+        } catch {}
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   const updateOwner = (updates: Partial<OwnerProfile>) => {
     setCmsData(prev => updateOwnerProfile(prev, updates));
+  };
+
+  const updateResume = (updates: Partial<ResumeConfig>) => {
+    setCmsData(prev => updateResumeConfig(prev, updates));
+  };
+
+  const updateDefaultTheme = (theme: ThemeMode) => {
+    setCmsData(prev => ({ ...prev, defaultTheme: theme }));
+  };
+
+  const updateCustomTheme = (updates: Partial<CustomThemeConfig>) => {
+    setCmsData(prev => updateCustomThemeConfig(prev, updates));
   };
 
   const saveProject = (project: ProjectDossier) => {
@@ -147,13 +246,31 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const updatePasscode = (newPasscode: string) => {
     if (!newPasscode.trim()) return;
-    setCmsData(prev => ({ ...prev, adminPasscode: newPasscode.trim() }));
+    setCmsData(prev => {
+      const next = updateAdminPasscode(prev, newPasscode);
+      saveCMSData(next);
+      fetch('/api/cms', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: next })
+      }).catch(() => {});
+      return next;
+    });
   };
 
   const resetToDefaults = () => {
-    const fresh = cloneDefaultCMSData();
-    setCmsData(fresh);
-    saveCMSData(fresh);
+    setCmsData(prev => {
+      const fresh = cloneDefaultCMSData();
+      // Preserve the owner's custom secret passcode hash even when resetting content
+      fresh.adminPasscodeHash = prev.adminPasscodeHash;
+      saveCMSData(fresh);
+      fetch('/api/cms', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: fresh })
+      }).catch(() => {});
+      return fresh;
+    });
   };
 
   const importJSON = (jsonString: string): boolean => {
@@ -175,6 +292,9 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         isAdminUnlocked,
         setIsAdminUnlocked,
         updateOwner,
+        updateResume,
+        updateDefaultTheme,
+        updateCustomTheme,
         saveProject,
         removeProject,
         saveNote,

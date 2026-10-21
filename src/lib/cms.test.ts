@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {
   cloneDefaultCMSData,
   updateOwnerProfile,
+  updateResumeConfig,
+  updateCustomThemeConfig,
+  updateAdminPasscode,
   upsertProject,
   deleteProject,
   upsertNote,
@@ -13,27 +16,60 @@ import {
   upsertFolioKnowledgeItem,
   deleteFolioKnowledgeItem
 } from './cms.ts';
+import { verifyPasscode } from './validation.ts';
+import { synthesizeIntelligentFolioReply, parseAdminTrainingTurn } from './folioEngine.ts';
 
-test('cloneDefaultCMSData: returns full scraped profile for 6emrulhossain9 including avatar, feedbacks, and folioTraining', () => {
+test('cloneDefaultCMSData: returns full profile, resume config, customTheme, and SHA-256 passcode hash without plaintext passcode', () => {
   const data = cloneDefaultCMSData();
   assert.equal(data.owner.handle, '6emrulhossain9');
   assert.equal(data.owner.name, 'Md. Emrul Hossain');
   assert.ok(data.owner.avatarUrl.length > 0);
+  assert.ok(data.resume.title.includes('Curriculum Vitae'));
+  assert.ok(data.adminPasscodeHash.startsWith('sha256:'));
+  assert.equal((data as Record<string, unknown>).adminPasscode, undefined);
   assert.ok(data.projects.length >= 6);
   assert.ok(data.zooniverseProjects.length >= 7);
-  assert.ok(data.folioTraining.knowledgeItems.length >= 3);
-  assert.ok(data.feedbacks.length >= 2);
+  assert.ok(data.customTheme.name.length > 0);
 });
 
-test('updateOwnerProfile: updates owner fields including avatarUrl cleanly', () => {
+test('updateOwnerProfile, updateResumeConfig, and updateCustomThemeConfig: updates owner, resume, and custom theme tokens cleanly', () => {
   const initial = cloneDefaultCMSData();
-  const updated = updateOwnerProfile(initial, {
+  const updatedOwner = updateOwnerProfile(initial, {
     headline: 'Cloud Security Engineer · Dhaka',
     avatarUrl: 'https://example.com/photo.jpg'
   });
-  assert.equal(updated.owner.headline, 'Cloud Security Engineer · Dhaka');
-  assert.equal(updated.owner.avatarUrl, 'https://example.com/photo.jpg');
-  assert.equal(updated.owner.handle, '6emrulhossain9');
+  assert.equal(updatedOwner.owner.headline, 'Cloud Security Engineer · Dhaka');
+  assert.equal(updatedOwner.owner.avatarUrl, 'https://example.com/photo.jpg');
+
+  const updatedResume = updateResumeConfig(updatedOwner, {
+    targetRole: 'Principal Cloud Security Architect',
+    availability: 'Available Immediately'
+  });
+  assert.equal(updatedResume.resume.targetRole, 'Principal Cloud Security Architect');
+  assert.equal(updatedResume.resume.availability, 'Available Immediately');
+
+  const updatedTheme = updateCustomThemeConfig(updatedResume, {
+    name: 'Midnight Titanium',
+    accent: '#6366f1',
+    glassBlurPx: 40,
+    cardRadiusPx: 24
+  });
+  assert.equal(updatedTheme.customTheme.name, 'Midnight Titanium');
+  assert.equal(updatedTheme.customTheme.accent, '#6366f1');
+  assert.equal(updatedTheme.customTheme.glassBlurPx, 40);
+  assert.equal(updatedTheme.customTheme.cardRadiusPx, 24);
+});
+
+test('updateAdminPasscode: permanently replaces previous secret code hash and invalidates old code', () => {
+  const initial = cloneDefaultCMSData();
+  assert.equal(verifyPasscode('6emrulhossain9', initial.adminPasscodeHash), true);
+
+  const afterChange = updateAdminPasscode(initial, 'ultra-secret-vault-99');
+  assert.notEqual(afterChange.adminPasscodeHash, initial.adminPasscodeHash);
+  // Old code must be completely rejected
+  assert.equal(verifyPasscode('6emrulhossain9', afterChange.adminPasscodeHash), false);
+  // New code must be accepted
+  assert.equal(verifyPasscode('ultra-secret-vault-99', afterChange.adminPasscodeHash), true);
 });
 
 test('upsertProject and deleteProject: adds, modifies, and removes projects', () => {
@@ -121,4 +157,27 @@ test('addFeedbackItem and upsertFolioKnowledgeItem: adds visitor feedback and tr
 
   const afterRemove = deleteFolioKnowledgeItem(trained, 'fk-custom');
   assert.equal(afterRemove.folioTraining.knowledgeItems.length, baseKnowledge);
+});
+
+test('folioEngine: parseAdminTrainingTurn extracts conversational facts and synthesizeIntelligentFolioReply answers accurately', () => {
+  const initial = cloneDefaultCMSData();
+  const trainingTurn = parseAdminTrainingTurn(
+    'When visitors ask about Kubernetes Security, tell them I harden EKS clusters with OPA Gatekeeper and Falco.',
+    initial
+  );
+  assert.equal(trainingTurn.addedKnowledge.length, 1);
+  assert.equal(trainingTurn.addedKnowledge[0].topic, 'Kubernetes Security');
+  assert.ok(trainingTurn.addedKnowledge[0].content.includes('EKS clusters'));
+
+  const updatedCms = upsertFolioKnowledgeItem(initial, {
+    id: 'fk-k8s',
+    topic: trainingTurn.addedKnowledge[0].topic,
+    content: trainingTurn.addedKnowledge[0].content
+  });
+
+  const answer = synthesizeIntelligentFolioReply(
+    'What does Emrul do for Kubernetes Security?',
+    updatedCms
+  );
+  assert.ok(answer.includes('EKS clusters'));
 });

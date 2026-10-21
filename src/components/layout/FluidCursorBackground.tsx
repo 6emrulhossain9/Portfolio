@@ -1,11 +1,31 @@
 import React, { useEffect, useRef } from 'react';
-import { ThemeMode } from '../../types';
+import { ThemeMode, CustomThemeConfig } from '../../types';
 
 interface FluidCursorBackgroundProps {
   theme: ThemeMode;
+  customTheme?: CustomThemeConfig;
 }
 
-export const FluidCursorBackground: React.FC<FluidCursorBackgroundProps> = ({ theme }) => {
+function hexToRgbString(hex: string): string {
+  const clean = (hex || '#10B981').replace('#', '').trim();
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map(c => c + c)
+          .join('')
+      : clean.padEnd(6, '0').slice(0, 6);
+  const num = parseInt(full, 16);
+  const r = (num >> 16) & 255;
+  const g = (num >> 8) & 255;
+  const b = num & 255;
+  return `${r}, ${g}, ${b}`;
+}
+
+export const FluidCursorBackground: React.FC<FluidCursorBackgroundProps> = ({
+  theme,
+  customTheme
+}) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -26,7 +46,6 @@ export const FluidCursorBackground: React.FC<FluidCursorBackgroundProps> = ({ th
 
     window.addEventListener('resize', handleResize);
 
-    // Target cursor position & multi-node spring trail for fluid motion
     const pointer = {
       x: width * 0.65,
       y: height * 0.35,
@@ -34,9 +53,9 @@ export const FluidCursorBackground: React.FC<FluidCursorBackgroundProps> = ({ th
     };
 
     const blobs = [
-      { x: width * 0.65, y: height * 0.35, vx: 0, vy: 0, radius: 340, spring: 0.08, friction: 0.82 },
-      { x: width * 0.35, y: height * 0.55, vx: 0, vy: 0, radius: 290, spring: 0.045, friction: 0.85 },
-      { x: width * 0.5, y: height * 0.25, vx: 0, vy: 0, radius: 240, spring: 0.025, friction: 0.88 }
+      { x: width * 0.65, y: height * 0.35, vx: 0, vy: 0, radius: 380, spring: 0.08, friction: 0.82 },
+      { x: width * 0.35, y: height * 0.55, vx: 0, vy: 0, radius: 320, spring: 0.045, friction: 0.85 },
+      { x: width * 0.5, y: height * 0.25, vx: 0, vy: 0, radius: 270, spring: 0.025, friction: 0.88 }
     ];
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -45,7 +64,16 @@ export const FluidCursorBackground: React.FC<FluidCursorBackgroundProps> = ({ th
       pointer.active = true;
     };
 
+    const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        pointer.x = e.touches[0].clientX;
+        pointer.y = e.touches[0].clientY;
+        pointer.active = true;
+      }
+    };
+
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
 
     let tick = 0;
 
@@ -53,7 +81,6 @@ export const FluidCursorBackground: React.FC<FluidCursorBackgroundProps> = ({ th
       tick += 0.008;
       ctx.clearRect(0, 0, width, height);
 
-      // Gentle autonomous drift when cursor is idle
       const idleOffsetX = Math.cos(tick) * 90;
       const idleOffsetY = Math.sin(tick * 0.8) * 70;
       const targetX = pointer.active ? pointer.x : width * 0.55 + idleOffsetX;
@@ -72,34 +99,57 @@ export const FluidCursorBackground: React.FC<FluidCursorBackgroundProps> = ({ th
 
         const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.radius);
 
-        if (theme === 'paper') {
+        if (theme === 'custom' && customTheme) {
+          const glowScale = Math.max(0, Math.min(1, (customTheme.ambientGlow ?? 60) / 100)) * 0.28;
+          const c1 = hexToRgbString(customTheme.accent);
+          const c2 = hexToRgbString(customTheme.accentSecondary);
+          const bgRgb = hexToRgbString(customTheme.bgPage);
           if (i === 0) {
-            grad.addColorStop(0, 'rgba(5, 150, 105, 0.13)');
-            grad.addColorStop(0.55, 'rgba(2, 132, 199, 0.06)');
-            grad.addColorStop(1, 'rgba(248, 250, 252, 0)');
-          } else if (i === 1) {
-            grad.addColorStop(0, 'rgba(2, 132, 199, 0.11)');
-            grad.addColorStop(0.6, 'rgba(79, 70, 229, 0.05)');
-            grad.addColorStop(1, 'rgba(248, 250, 252, 0)');
+            grad.addColorStop(0, `rgba(${c1}, ${glowScale.toFixed(3)})`);
+            grad.addColorStop(0.55, `rgba(${c2}, ${(glowScale * 0.5).toFixed(3)})`);
+            grad.addColorStop(1, `rgba(${bgRgb}, 0)`);
           } else {
-            grad.addColorStop(0, 'rgba(16, 185, 129, 0.09)');
-            grad.addColorStop(1, 'rgba(248, 250, 252, 0)');
+            grad.addColorStop(0, `rgba(${c2}, ${(glowScale * 0.8).toFixed(3)})`);
+            grad.addColorStop(1, `rgba(${bgRgb}, 0)`);
           }
-        } else if (theme === 'hc') {
-          grad.addColorStop(0, i === 0 ? 'rgba(0, 255, 102, 0.12)' : 'rgba(0, 255, 255, 0.08)');
-          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        } else if (theme === 'liquid') {
+          if (i === 0) {
+            grad.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+            grad.addColorStop(0.5, 'rgba(52, 211, 153, 0.12)');
+            grad.addColorStop(1, 'rgba(7, 12, 24, 0)');
+          } else if (i === 1) {
+            grad.addColorStop(0, 'rgba(129, 140, 248, 0.18)');
+            grad.addColorStop(0.55, 'rgba(56, 189, 248, 0.09)');
+            grad.addColorStop(1, 'rgba(7, 12, 24, 0)');
+          } else {
+            grad.addColorStop(0, 'rgba(52, 211, 153, 0.16)');
+            grad.addColorStop(1, 'rgba(7, 12, 24, 0)');
+          }
+        } else if (theme === 'paper') {
+          if (i === 0) {
+            grad.addColorStop(0, 'rgba(4, 120, 87, 0.10)');
+            grad.addColorStop(0.55, 'rgba(3, 105, 161, 0.05)');
+            grad.addColorStop(1, 'rgba(247, 247, 245, 0)');
+          } else if (i === 1) {
+            grad.addColorStop(0, 'rgba(3, 105, 161, 0.09)');
+            grad.addColorStop(0.6, 'rgba(67, 56, 202, 0.04)');
+            grad.addColorStop(1, 'rgba(247, 247, 245, 0)');
+          } else {
+            grad.addColorStop(0, 'rgba(16, 185, 129, 0.07)');
+            grad.addColorStop(1, 'rgba(247, 247, 245, 0)');
+          }
         } else {
           if (i === 0) {
-            grad.addColorStop(0, 'rgba(16, 185, 129, 0.16)');
-            grad.addColorStop(0.5, 'rgba(56, 189, 248, 0.08)');
-            grad.addColorStop(1, 'rgba(9, 13, 22, 0)');
+            grad.addColorStop(0, 'rgba(16, 185, 129, 0.14)');
+            grad.addColorStop(0.5, 'rgba(56, 189, 248, 0.07)');
+            grad.addColorStop(1, 'rgba(9, 11, 16, 0)');
           } else if (i === 1) {
-            grad.addColorStop(0, 'rgba(56, 189, 248, 0.13)');
-            grad.addColorStop(0.6, 'rgba(129, 140, 248, 0.06)');
-            grad.addColorStop(1, 'rgba(9, 13, 22, 0)');
+            grad.addColorStop(0, 'rgba(56, 189, 248, 0.11)');
+            grad.addColorStop(0.6, 'rgba(129, 140, 248, 0.05)');
+            grad.addColorStop(1, 'rgba(9, 11, 16, 0)');
           } else {
-            grad.addColorStop(0, 'rgba(129, 140, 248, 0.10)');
-            grad.addColorStop(1, 'rgba(9, 13, 22, 0)');
+            grad.addColorStop(0, 'rgba(129, 140, 248, 0.08)');
+            grad.addColorStop(1, 'rgba(9, 11, 16, 0)');
           }
         }
 
@@ -118,8 +168,9 @@ export const FluidCursorBackground: React.FC<FluidCursorBackgroundProps> = ({ th
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('touchmove', handleTouchMove);
     };
-  }, [theme]);
+  }, [theme, customTheme]);
 
   return (
     <canvas

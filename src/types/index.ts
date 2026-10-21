@@ -1,10 +1,28 @@
 export type QualityTier = 'high' | 'medium' | 'low' | 'off';
 
-export type ThemeMode = 'dark' | 'paper' | 'hc';
+export type ThemeMode = 'liquid' | 'dark' | 'paper' | 'custom';
 
 export type DomainTag = 'cloud' | 'appsec' | 'pentest' | 'devsecops' | 'research' | 'networking';
 
 export type ProjectStatus = 'Completed' | 'In progress' | 'Planned';
+
+export interface CustomThemeConfig {
+  name: string;
+  basePreset: 'liquid' | 'dark' | 'paper';
+  bgPage: string;
+  bgSurface: string;
+  bgElevated: string;
+  textMain: string;
+  textMuted: string;
+  accent: string;
+  accentSecondary: string;
+  borderAlpha: number;
+  glassBlurPx: number;
+  glassSaturation: number;
+  surfaceOpacity: number;
+  cardRadiusPx: number;
+  ambientGlow: number;
+}
 
 export interface FindingItem {
   id: string;
@@ -112,6 +130,45 @@ export interface FolioTrainingConfig {
   knowledgeItems: FolioKnowledgeItem[];
 }
 
+export interface EducationEntry {
+  institution: string;
+  degree: string;
+  period: string;
+  details: string;
+  location?: string;
+}
+
+export interface ExperienceEntry {
+  role: string;
+  organization: string;
+  period: string;
+  badge: string;
+  description: string;
+}
+
+export interface CertificationEntry {
+  title: string;
+  issuer: string;
+  year: string;
+}
+
+export interface ResumeConfig {
+  title: string;
+  targetRole: string;
+  availability: string;
+  summary: string;
+  customPdfDataUrl: string;
+  customPdfFileName: string;
+  lastUpdated: string;
+  showEducation: boolean;
+  showExperience: boolean;
+  showProjects: boolean;
+  showSkills: boolean;
+  showCertifications: boolean;
+  showResearch: boolean;
+  highlights: string[];
+}
+
 export interface OwnerProfile {
   name: string;
   handle: string;
@@ -134,24 +191,9 @@ export interface OwnerProfile {
   instagramUrl: string;
   pgpKeyId: string;
   pgpFingerprint: string;
-  education: Array<{
-    institution: string;
-    degree: string;
-    period: string;
-    details: string;
-  }>;
-  experience: Array<{
-    role: string;
-    organization: string;
-    period: string;
-    badge: string;
-    description: string;
-  }>;
-  certifications: Array<{
-    title: string;
-    issuer: string;
-    year: string;
-  }>;
+  education: EducationEntry[];
+  experience: ExperienceEntry[];
+  certifications: CertificationEntry[];
   principles: Array<{
     title: string;
     desc: string;
@@ -160,6 +202,7 @@ export interface OwnerProfile {
 
 export interface PortfolioCMSData {
   owner: OwnerProfile;
+  resume: ResumeConfig;
   projects: ProjectDossier[];
   notes: NotePost[];
   skills: SkillItem[];
@@ -167,7 +210,9 @@ export interface PortfolioCMSData {
   submissions: ContactSubmission[];
   feedbacks: FeedbackItem[];
   folioTraining: FolioTrainingConfig;
-  adminPasscode: string;
+  adminPasscodeHash: string;
+  defaultTheme: ThemeMode;
+  customTheme: CustomThemeConfig;
 }
 
 export interface FindingPOI {

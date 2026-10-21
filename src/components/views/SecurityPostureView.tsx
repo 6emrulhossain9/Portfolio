@@ -25,7 +25,7 @@ PGP-Fingerprint: ${owner.pgpFingerprint}`;
     <div className="py-12 md:py-16 px-6 md:px-12 max-w-5xl mx-auto">
       <div className="border-b border-[var(--border-color)] pb-6 mb-8">
         <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent)] block mb-2">
-          DEFENSIVE ARCHITECTURE // @{owner.handle}
+          Defensive Architecture
         </span>
         <h1 className="font-display font-bold text-3xl sm:text-4xl text-[var(--text-main)]">
           Site Security Posture &amp; Disclosure Policy

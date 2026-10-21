@@ -6,13 +6,18 @@ import type {
   ZooniverseProject,
   ContactSubmission,
   OwnerProfile,
+  ResumeConfig,
   FeedbackItem,
   FolioTrainingConfig,
-  FolioKnowledgeItem
+  FolioKnowledgeItem,
+  ThemeMode,
+  CustomThemeConfig
 } from '../types/index.ts';
 import { DEFAULT_CMS_DATA } from '../data/portfolioData.ts';
+import { hashPasscode, sanitizeUrl } from './validation.ts';
 
-export const CMS_STORAGE_KEY = 'emrul_portfolio_cms_v1';
+export const CMS_STORAGE_KEY = 'emrul_portfolio_cms_v2';
+export const PASSCODE_VAULT_KEY = 'emrul_portfolio_vault_hash_v2';
 
 export function cloneDefaultCMSData(): PortfolioCMSData {
   return JSON.parse(JSON.stringify(DEFAULT_CMS_DATA));
@@ -24,24 +29,81 @@ export function loadCMSData(): PortfolioCMSData {
   }
   try {
     const raw = window.localStorage.getItem(CMS_STORAGE_KEY);
-    if (!raw) return cloneDefaultCMSData();
-    const parsed = JSON.parse(raw) as Partial<PortfolioCMSData>;
-    return mergeWithDefaults(parsed);
+    const dedicatedHash = window.localStorage.getItem(PASSCODE_VAULT_KEY);
+    if (!raw) {
+      const base = cloneDefaultCMSData();
+      if (dedicatedHash && dedicatedHash.startsWith('sha256:')) {
+        base.adminPasscodeHash = dedicatedHash;
+      }
+      return base;
+    }
+    const parsed = JSON.parse(raw) as Partial<PortfolioCMSData> & { adminPasscode?: string };
+    const merged = mergeWithDefaults(parsed);
+    if (dedicatedHash && dedicatedHash.startsWith('sha256:')) {
+      merged.adminPasscodeHash = dedicatedHash;
+    }
+    return merged;
   } catch {
     return cloneDefaultCMSData();
   }
 }
 
-export function mergeWithDefaults(partial: Partial<PortfolioCMSData>): PortfolioCMSData {
+export function mergeWithDefaults(
+  partial: Partial<PortfolioCMSData> & { adminPasscode?: string }
+): PortfolioCMSData {
   const defaults = cloneDefaultCMSData();
+
+  let resolvedPasscodeHash = defaults.adminPasscodeHash;
+  if (
+    typeof partial.adminPasscodeHash === 'string' &&
+    partial.adminPasscodeHash.trim().length > 0
+  ) {
+    resolvedPasscodeHash = partial.adminPasscodeHash.startsWith('sha256:')
+      ? partial.adminPasscodeHash.trim()
+      : hashPasscode(partial.adminPasscodeHash);
+  } else if (
+    typeof partial.adminPasscode === 'string' &&
+    partial.adminPasscode.trim().length > 0
+  ) {
+    resolvedPasscodeHash = hashPasscode(partial.adminPasscode);
+  }
+
+  const validThemes: ThemeMode[] = ['liquid', 'dark', 'paper', 'custom'];
+  const defaultTheme: ThemeMode =
+    partial.defaultTheme && validThemes.includes(partial.defaultTheme as ThemeMode)
+      ? (partial.defaultTheme as ThemeMode)
+      : defaults.defaultTheme;
+
   return {
     owner: {
       ...defaults.owner,
       ...(partial.owner || {}),
       avatarUrl:
         partial.owner?.avatarUrl && partial.owner.avatarUrl.trim().length > 0
-          ? partial.owner.avatarUrl
-          : defaults.owner.avatarUrl
+          ? sanitizeUrl(partial.owner.avatarUrl, true) || defaults.owner.avatarUrl
+          : defaults.owner.avatarUrl,
+      education: Array.isArray(partial.owner?.education)
+        ? partial.owner.education
+        : defaults.owner.education,
+      experience: Array.isArray(partial.owner?.experience)
+        ? partial.owner.experience
+        : defaults.owner.experience,
+      certifications: Array.isArray(partial.owner?.certifications)
+        ? partial.owner.certifications
+        : defaults.owner.certifications,
+      principles: Array.isArray(partial.owner?.principles)
+        ? partial.owner.principles
+        : defaults.owner.principles
+    },
+    resume: {
+      ...defaults.resume,
+      ...(partial.resume || {}),
+      customPdfDataUrl: partial.resume?.customPdfDataUrl
+        ? sanitizeUrl(partial.resume.customPdfDataUrl, true)
+        : '',
+      highlights: Array.isArray(partial.resume?.highlights)
+        ? partial.resume.highlights
+        : defaults.resume.highlights
     },
     projects: Array.isArray(partial.projects) ? partial.projects : defaults.projects,
     notes: Array.isArray(partial.notes) ? partial.notes : defaults.notes,
@@ -64,10 +126,12 @@ export function mergeWithDefaults(partial: Partial<PortfolioCMSData>): Portfolio
         ? partial.folioTraining.knowledgeItems
         : defaults.folioTraining.knowledgeItems
     },
-    adminPasscode:
-      typeof partial.adminPasscode === 'string' && partial.adminPasscode.trim().length > 0
-        ? partial.adminPasscode
-        : defaults.adminPasscode
+    adminPasscodeHash: resolvedPasscodeHash,
+    defaultTheme,
+    customTheme: {
+      ...defaults.customTheme,
+      ...(partial.customTheme || {})
+    }
   };
 }
 
@@ -75,6 +139,11 @@ export function saveCMSData(data: PortfolioCMSData): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(data));
+    if (data.adminPasscodeHash && data.adminPasscodeHash.startsWith('sha256:')) {
+      window.localStorage.setItem(PASSCODE_VAULT_KEY, data.adminPasscodeHash);
+    }
+    // Remove any legacy keys that could hold old plaintext passcodes
+    window.localStorage.removeItem('emrul_portfolio_cms_v1');
   } catch {
     // Ignore storage quota errors in restricted environments
   }
@@ -90,6 +159,50 @@ export function updateOwnerProfile(
       ...state.owner,
       ...updates
     }
+  };
+}
+
+export function updateResumeConfig(
+  state: PortfolioCMSData,
+  updates: Partial<ResumeConfig>
+): PortfolioCMSData {
+  return {
+    ...state,
+    resume: {
+      ...state.resume,
+      ...updates
+    }
+  };
+}
+
+export function updateCustomThemeConfig(
+  state: PortfolioCMSData,
+  updates: Partial<CustomThemeConfig>
+): PortfolioCMSData {
+  return {
+    ...state,
+    customTheme: {
+      ...state.customTheme,
+      ...updates
+    }
+  };
+}
+
+export function updateAdminPasscode(
+  state: PortfolioCMSData,
+  rawNewPasscode: string
+): PortfolioCMSData {
+  const trimmed = (rawNewPasscode || '').trim();
+  if (!trimmed) return state;
+  const newHash = hashPasscode(trimmed);
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(PASSCODE_VAULT_KEY, newHash);
+    } catch {}
+  }
+  return {
+    ...state,
+    adminPasscodeHash: newHash
   };
 }
 

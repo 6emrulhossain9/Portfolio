@@ -133,10 +133,10 @@ export const NotesView: React.FC = () => {
           <div className="border-b border-[var(--border-color)] pb-6 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent)] block mb-2">
-                WRITING, MEDIUM &amp; YOUTUBE // @{owner.handle}
+                Publications &amp; Tutorials
               </span>
               <h1 className="font-display font-bold text-3xl sm:text-4xl text-[var(--text-main)]">
-                Technical Writeups &amp; Video Tutorials
+                Technical Writeups &amp; Video Guides
               </h1>
               <p className="mt-2 text-sm text-[var(--text-muted)] max-w-2xl">
                 Walkthroughs on TryHackMe SQL Injection exploitation, Cisco Packet Tracer network
@@ -149,7 +149,7 @@ export const NotesView: React.FC = () => {
                 href={owner.mediumUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-main)] hover:border-[var(--accent)] inline-flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl glass-card text-[var(--text-main)] hover:border-[var(--accent)] inline-flex items-center gap-1.5"
               >
                 <span>Medium</span>
                 <ExternalLink className="w-3 h-3 text-[var(--accent)]" />
@@ -158,7 +158,7 @@ export const NotesView: React.FC = () => {
                 href={owner.youtubeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-main)] hover:border-[var(--accent)] inline-flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl glass-card text-[var(--text-main)] hover:border-[var(--accent)] inline-flex items-center gap-1.5"
               >
                 <span>YouTube</span>
                 <ExternalLink className="w-3 h-3 text-[var(--cyan)]" />
@@ -176,8 +176,13 @@ export const NotesView: React.FC = () => {
                 }}
                 tabIndex={0}
                 role="button"
-                onKeyDown={e => e.key === 'Enter' && setSelectedNote(note)}
-                className="group cursor-pointer p-6 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent)] transition-all flex flex-col justify-between"
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedNote(note);
+                  }
+                }}
+                className="group cursor-pointer p-6 glass-card transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center gap-3 text-xs font-mono text-[var(--text-muted)] mb-2">

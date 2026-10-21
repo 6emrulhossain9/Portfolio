@@ -10,6 +10,7 @@ interface TerminalModalProps {
   onClose: () => void;
   onThemeChange: (theme: ThemeMode) => void;
   onNavigateContact: () => void;
+  onNavigateResume: () => void;
   onOpenAdmin: () => void;
 }
 
@@ -24,17 +25,20 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({
   onClose,
   onThemeChange,
   onNavigateContact,
+  onNavigateResume,
   onOpenAdmin
 }) => {
   const { cmsData, setIsAdminUnlocked } = usePortfolio();
   const [input, setInput] = useState('');
+  const [cmdHistory, setCmdHistory] = useState<string[]>([]);
+  const [historyCursor, setHistoryCursor] = useState<number>(-1);
   const [history, setHistory] = useState<HistoryEntry[]>([
     {
       command: 'banner',
       type: 'info',
       lines: [
-        'EMRUL HOSSAIN (@6emrulhossain9) — INTERACTIVE SHELL',
-        'Type "help" to list commands, "whoami" for identity, or "socials" for verified links.'
+        `${cmsData.owner.name} (@${cmsData.owner.handle}) — Interactive Shell`,
+        'Type "help" to list commands, "whoami" for identity, "resume" for CV, or "socials" for links.'
       ]
     }
   ]);
@@ -56,7 +60,10 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({
 
   const runCmd = (cmdStr: string) => {
     soundManager.playTick();
-    const res = executeCommand(cmdStr, cmsData.adminPasscode);
+    setCmdHistory(prev => [cmdStr, ...prev.slice(0, 29)]);
+    setHistoryCursor(-1);
+
+    const res = executeCommand(cmdStr, cmsData.adminPasscodeHash, cmsData);
 
     if (res.action === 'clear') {
       setHistory([]);
@@ -78,7 +85,14 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({
       setTimeout(() => {
         onClose();
         onNavigateContact();
-      }, 500);
+      }, 400);
+    }
+
+    if (res.action === 'resume') {
+      setTimeout(() => {
+        onClose();
+        onNavigateResume();
+      }, 400);
     }
 
     if (res.action === 'admin') {
@@ -87,7 +101,7 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({
       setTimeout(() => {
         onClose();
         onOpenAdmin();
-      }, 300);
+      }, 250);
       return;
     }
 
@@ -108,24 +122,43 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({
     runCmd(input);
   };
 
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowUp' && cmdHistory.length > 0) {
+      e.preventDefault();
+      const nextIdx = Math.min(historyCursor + 1, cmdHistory.length - 1);
+      setHistoryCursor(nextIdx);
+      setInput(cmdHistory[nextIdx]);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (historyCursor > 0) {
+        const nextIdx = historyCursor - 1;
+        setHistoryCursor(nextIdx);
+        setInput(cmdHistory[nextIdx]);
+      } else {
+        setHistoryCursor(-1);
+        setInput('');
+      }
+    }
+  };
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-label="Portfolio Interactive Terminal"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-2xl border border-slate-700/80 bg-[#090D16]/95 text-slate-100 shadow-2xl overflow-hidden flex flex-col max-h-[80vh] backdrop-blur-xl"
+        className="w-full max-w-2xl rounded-2xl border border-slate-700/80 bg-[#090D16]/95 text-slate-100 shadow-2xl overflow-hidden flex flex-col max-h-[84vh] backdrop-blur-xl"
         onClick={e => e.stopPropagation()}
       >
         {/* Terminal Header Bar */}
         <div className="px-4 py-3 bg-[#0F172A]/90 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <TerminalIcon className="w-4 h-4 text-emerald-400" />
-            <span className="font-mono text-xs text-slate-200 font-medium">
-              6emrulhossain9@portfolio:~
+            <span className="font-mono text-xs text-slate-200 font-medium truncate">
+              {cmsData.owner.handle}@portfolio:~
             </span>
           </div>
           <div className="flex items-center gap-3">
@@ -133,6 +166,7 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({
               ESC to close
             </span>
             <button
+              type="button"
               onClick={onClose}
               className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all"
               aria-label="Close Terminal"
@@ -142,15 +176,15 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({
           </div>
         </div>
 
-        {/* Quick Command Pills (Zero mention of admin) */}
-        <div className="px-4 py-2 bg-[#0B101B]/90 border-b border-slate-800/80 flex flex-wrap items-center gap-1.5">
-          <span className="font-mono text-[11px] text-slate-400 mr-1">Quick run:</span>
-          {['help', 'whoami', 'socials', 'ls work', 'sudo hire-me'].map(q => (
+        {/* Quick Command Pills (Zero mention of admin, touch & mouse friendly) */}
+        <div className="px-4 py-2.5 bg-[#0B101B]/90 border-b border-slate-800/80 flex flex-wrap items-center gap-1.5">
+          <span className="font-mono text-[11px] text-slate-400 mr-1">Commands:</span>
+          {['help', 'whoami', 'resume', 'socials', 'ls work', 'theme liquid', 'sudo hire-me'].map(q => (
             <button
               key={q}
               type="button"
               onClick={() => runCmd(q)}
-              className="px-2.5 py-0.5 rounded-md font-mono text-[11px] transition-colors border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:text-white hover:border-emerald-500/50"
+              className="px-2.5 py-1 rounded-md font-mono text-[11px] transition-colors border border-slate-700/80 bg-slate-800/60 text-slate-300 hover:text-white hover:border-emerald-500/50"
             >
               {q}
             </button>
@@ -159,26 +193,28 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({
 
         {/* Output Buffer */}
         <div
-          className="p-5 font-mono text-xs md:text-sm overflow-y-auto flex-1 space-y-4 min-h-[260px]"
+          className="p-4 sm:p-5 font-mono text-xs md:text-sm overflow-y-auto flex-1 space-y-4 min-h-[240px]"
           onClick={() => inputRef.current?.focus()}
         >
           {history.map((item, idx) => (
             <div key={idx} className="space-y-1.5">
               {item.command !== 'banner' && (
                 <div className="flex items-center gap-2 text-slate-400">
-                  <span className="text-emerald-400 font-semibold">emrul@dhaka:~$</span>
+                  <span className="text-emerald-400 font-semibold">
+                    {cmsData.owner.handle}@shell:~$
+                  </span>
                   <span className="text-slate-100">{item.command}</span>
                 </div>
               )}
               <div
-                className={`space-y-1 pl-2.5 border-l-2 ${
+                className={`space-y-1 pl-2.5 ${
                   item.type === 'error'
-                    ? 'border-rose-500 text-rose-400'
+                    ? 'text-rose-400'
                     : item.type === 'success'
-                    ? 'border-emerald-400 text-emerald-300'
+                    ? 'text-emerald-300'
                     : item.type === 'info'
-                    ? 'border-sky-400 text-sky-300'
-                    : 'border-slate-700 text-slate-300'
+                    ? 'text-sky-300'
+                    : 'text-slate-300'
                 }`}
               >
                 {item.lines.map((line, lIdx) => (
@@ -198,14 +234,15 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({
           className="px-4 py-3 bg-[#0F172A]/90 border-t border-slate-800 flex items-center gap-2"
         >
           <span className="font-mono text-xs md:text-sm text-emerald-400 font-semibold shrink-0">
-            emrul@dhaka:~$
+            {cmsData.owner.handle}@shell:~$
           </span>
           <input
             ref={inputRef}
             type="text"
             value={input}
             onChange={e => setInput(e.target.value)}
-            placeholder="Type a command (help, whoami, socials)..."
+            onKeyDown={handleInputKeyDown}
+            placeholder="Type a command (help, whoami, resume, socials)..."
             className="w-full bg-transparent font-mono text-xs md:text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
             aria-label="Terminal Command Input"
           />
